@@ -17,7 +17,7 @@ metadata:
     component: catalogue
     tier: backend
 spec:
-  replicas: 1
+  # replicas: 1
   selector:
     matchLabels:
       project: roboshop
@@ -34,42 +34,39 @@ spec:
         - name: catalogue
           image: jaikumarm06/catalogue:1.0.0
           ports:
-            - name: liveness-port
+            - name: http
               containerPort: 8080
-          # we are giving 5 minutes to start the application
           startupProbe:
             httpGet:
               path: /health
-              port: liveness-port
-            failureThreshold: 30 #if it fails for 30 times,then app is not able to start
-            periodSeconds: 10
-            #if this for restarting if something wrong
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: liveness-port
-            initialDelaySeconds: 5
-            periodSeconds: 10
+              port: http
+            periodSeconds: 5
             timeoutSeconds: 3
-            failureThreshold: 2
-            # if the removes pod from service endpoint, if readness is failed
+            failureThreshold: 30 # up to 150s to start
           readinessProbe:
             httpGet:
               path: /health
-              port: liveness-port
-            initialDelaySeconds: 5 # after startup ,it wants for 5 seconds
-            failureThreshold: 2
+              port: http
             periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
 
           envFrom:
             - configMapRef:
                 name: catalogue
           resources:
             requests:
-              cpu: "50m"
+              cpu: "100m"
               memory: "128Mi"
             limits:
-              cpu: "75m"
+              cpu: "300m"
               memory: "256Mi"
 
 ---
@@ -100,7 +97,7 @@ spec:
     apiVersion: apps/v1
     kind: Deployment
     name: catalogue
-  minReplicas: 1
+  minReplicas: 2
   maxReplicas: 10
   metrics:
     - type: Resource
@@ -108,13 +105,17 @@ spec:
         name: cpu
         target:
           type: Utilization
-          averageUtilization: 80
-    - type: Resource
-      resource:
-        name: memory
-        target:
-          type: Utilization
-          averageUtilization: 80
+          averageUtilization: 70
   behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Pods
+          value: 2
+          periodSeconds: 60
     scaleDown:
-      stabilizationWindowSeconds: 60 # Waits 60s before scaling down to prevent
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 60
