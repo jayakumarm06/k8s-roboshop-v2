@@ -134,33 +134,6 @@ spec:
       containers:
         - name: frontend
           image: jaikumarm06/frontend:1.0.0
-          ports:
-            - name: liveness-port
-              containerPort: 80
-          # we are giving 5 minutes to start the application
-          startupProbe:
-            httpGet:
-              path: /health
-              port: liveness-port
-            failureThreshold: 30 #if it fails for 30 times,then app is not able to start
-            periodSeconds: 10
-            #if this for restarting if something wrong
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: liveness-port
-            initialDelaySeconds: 5
-            periodSeconds: 10
-            timeoutSeconds: 3
-            failureThreshold: 2
-            # if the removes pod from service endpoint, if readness is failed
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: liveness-port
-            initialDelaySeconds: 5 # after startup ,it wants for 5 seconds
-            failureThreshold: 2
-            periodSeconds: 10
 
           resources:
             requests:
@@ -198,32 +171,3 @@ spec:
       port: 80 #service port
       targetPort: 80 #container port
 
----
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata:
-  name: frontend
-  namespace: roboshop
-spec:
-  scaleTargetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    name: frontend
-  minReplicas: 1
-  maxReplicas: 10
-  metrics:
-    - type: Resource
-      resource:
-        name: cpu
-        target:
-          type: Utilization
-          averageUtilization: 80
-    - type: Resource
-      resource:
-        name: memory
-        target:
-          type: Utilization
-          averageUtilization: 80
-  behavior:
-    scaleDown:
-      stabilizationWindowSeconds: 60 # Waits 60s before scaling down to prevent
