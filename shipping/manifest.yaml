@@ -73,9 +73,9 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 3
             failureThreshold: 3
-          # env:
-          #   - name: JAVA_OPTS
-          #     value: "-XX:MaxRAMPercentage=70"
+          env:
+            - name: JAVA_OPTS
+              value: "-XX:MaxRAMPercentage=70"
 
           envFrom:
             - configMapRef:
