@@ -32,7 +32,7 @@ metadata:
     component: payment
     tier: backend
 spec:
-  replicas: 1
+  # replicas: 1
   selector:
     matchLabels:
       project: roboshop
@@ -48,6 +48,30 @@ spec:
       containers:
         - name: payment
           image: jaikumarm06/payment:1.0.0
+          ports:
+            - name: http
+              containerPort: 8080
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 30 # up to 150s to start
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
 
           envFrom:
             - configMapRef:
@@ -59,7 +83,7 @@ spec:
               cpu: "50m"
               memory: "128Mi"
             limits:
-              cpu: "75m"
+              cpu: "300m"
               memory: "256Mi"
 
 ---
@@ -79,3 +103,36 @@ spec:
       port: 8080 #service port
       targetPort: 8080 #container port
 
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: payment
+  namespace: roboshop
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: payment
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Pods
+          value: 2
+          periodSeconds: 60
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 60
