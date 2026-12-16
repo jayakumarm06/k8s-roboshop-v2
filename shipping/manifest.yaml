@@ -33,7 +33,7 @@ metadata:
     component: shipping
     tier: backend
 spec:
-  replicas: 1
+  # replicas: 1
   selector:
     matchLabels:
       project: roboshop
@@ -49,19 +49,46 @@ spec:
       containers:
         - name: shipping
           image: jaikumarm06/shipping:1.0.0
+          ports:
+            - name: http
+              containerPort: 8080
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 30 # up to 300s to start
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          env:
+            - name: JAVA_OPTS
+              value: "-XX:MaxRAMPercentage=70"
 
           envFrom:
             - configMapRef:
                 name: shipping
             - secretRef:
                 name: shipping
-          # resources:
-          #   requests:
-          #     cpu: "100m"
-          #     memory: "256Mi"
-          #   limits:
-          #     cpu: "1000m"
-          #     memory: "1536Mi"
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "768Mi"
+            limits:
+              cpu: "1"
+              memory: "768Mi"
 
 ---
 apiVersion: v1
@@ -80,3 +107,36 @@ spec:
       port: 8080 #service port
       targetPort: 8080 #container port
 
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: shipping # match the Deployment name
+  namespace: roboshop
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: shipping
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Pods
+          value: 2
+          periodSeconds: 60
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 60
