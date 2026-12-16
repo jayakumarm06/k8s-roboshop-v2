@@ -49,48 +49,48 @@ spec:
       containers:
         - name: shipping
           image: jaikumarm06/shipping:1.0.0
-          # ports:
-          #   - name: liveness-port
-          #     containerPort: 8080
-          # # we are giving 5 minutes to start the application
-          # startupProbe:
-          #   httpGet:
-          #     path: /health
-          #     port: liveness-port
-          #   failureThreshold: 60 #if it fails for 30 times,then app is not able to start
-          #   periodSeconds: 5
-          #   timeoutSeconds: 2
-          #   #if this for restarting if something wrong
-          # livenessProbe:
-          #   httpGet:
-          #     path: /health
-          #     port: liveness-port
-          #   initialDelaySeconds: 5
-          #   periodSeconds: 10
-          #   timeoutSeconds: 3
-          #   failureThreshold: 5
-          #   # if the removes pod from service endpoint, if readness is failed
-          # readinessProbe:
-          #   httpGet:
-          #     path: /health
-          #     port: liveness-port
-          #   initialDelaySeconds: 5 # after startup ,it wants for 5 seconds
-          #   periodSeconds: 5
-          #   timeoutSeconds: 2
-          #   failureThreshold: 4
+          ports:
+            - name: liveness-port
+              containerPort: 8080
+          # we are giving 5 minutes to start the application
+          startupProbe:
+            httpGet:
+              path: /health
+              port: liveness-port
+            failureThreshold: 60 #if it fails for 30 times,then app is not able to start
+            periodSeconds: 5
+            timeoutSeconds: 2
+            #if this for restarting if something wrong
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: liveness-port
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 5
+            # if the removes pod from service endpoint, if readness is failed
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: liveness-port
+            initialDelaySeconds: 5 # after startup ,it wants for 5 seconds
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 4
 
           envFrom:
             - configMapRef:
                 name: shipping
             - secretRef:
                 name: shipping
-          # resources:
-          #   requests:
-          #     cpu: "100m"
-          #     memory: "256Mi"
-          #   limits:
-          #     cpu: "1000m"
-          #     memory: "1536Mi"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1536Mi"
 
 ---
 apiVersion: v1
@@ -110,31 +110,31 @@ spec:
       targetPort: 8080 #container port
 
 ---
-# apiVersion: autoscaling/v2
-# kind: HorizontalPodAutoscaler
-# metadata:
-#   name: shipping
-#   namespace: roboshop
-# spec:
-#   scaleTargetRef:
-#     apiVersion: apps/v1
-#     kind: Deployment
-#     name: shipping
-#   minReplicas: 1
-#   maxReplicas: 10
-#   metrics:
-#     - type: Resource
-#       resource:
-#         name: cpu
-#         target:
-#           type: Utilization
-#           averageUtilization: 80
-#     - type: Resource
-#       resource:
-#         name: memory
-#         target:
-#           type: Utilization
-#           averageUtilization: 80
-#   behavior:
-#     scaleDown:
-#       stabilizationWindowSeconds: 60 # Waits 60s before scaling down to prevent
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: shipping
+  namespace: roboshop
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: shipping
+  minReplicas: 1
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 80
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 60 # Waits 60s before scaling down to prevent
