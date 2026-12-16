@@ -82,13 +82,13 @@ spec:
                 name: shipping
             - secretRef:
                 name: shipping
-          # resources:
-          #   requests:
-          #     cpu: "50m"
-          #     memory: "64Mi"
-          #   limits:
-          #     cpu: "75m"
-          #     memory: "128Mi"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1536Mi"
 
 ---
 apiVersion: v1
