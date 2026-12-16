@@ -49,35 +49,35 @@ spec:
       containers:
         - name: shipping
           image: jaikumarm06/shipping:1.0.0
-          ports:
-            - name: liveness-port
-              containerPort: 8080
-          # we are giving 5 minutes to start the application
-          startupProbe:
-            httpGet:
-              path: /health
-              port: liveness-port
-            failureThreshold: 60 #if it fails for 30 times,then app is not able to start
-            periodSeconds: 5
-            timeoutSeconds: 2
-            #if this for restarting if something wrong
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: liveness-port
-            initialDelaySeconds: 5
-            periodSeconds: 10
-            timeoutSeconds: 3
-            failureThreshold: 5
-            # if the removes pod from service endpoint, if readness is failed
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: liveness-port
-            initialDelaySeconds: 5 # after startup ,it wants for 5 seconds
-            periodSeconds: 5
-            timeoutSeconds: 2
-            failureThreshold: 4
+          # ports:
+          #   - name: liveness-port
+          #     containerPort: 8080
+          # # we are giving 5 minutes to start the application
+          # startupProbe:
+          #   httpGet:
+          #     path: /health
+          #     port: liveness-port
+          #   failureThreshold: 60 #if it fails for 30 times,then app is not able to start
+          #   periodSeconds: 5
+          #   timeoutSeconds: 2
+          #   #if this for restarting if something wrong
+          # livenessProbe:
+          #   httpGet:
+          #     path: /health
+          #     port: liveness-port
+          #   initialDelaySeconds: 5
+          #   periodSeconds: 10
+          #   timeoutSeconds: 3
+          #   failureThreshold: 5
+          #   # if the removes pod from service endpoint, if readness is failed
+          # readinessProbe:
+          #   httpGet:
+          #     path: /health
+          #     port: liveness-port
+          #   initialDelaySeconds: 5 # after startup ,it wants for 5 seconds
+          #   periodSeconds: 5
+          #   timeoutSeconds: 2
+          #   failureThreshold: 4
 
           envFrom:
             - configMapRef:
