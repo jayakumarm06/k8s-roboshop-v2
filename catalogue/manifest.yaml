@@ -109,12 +109,12 @@ spec:
         target:
           type: Utilization
           averageUtilization: 80
-  #   - type: Resource
-  #     resource:
-  #       name: memory
-  #       target:
-  #         type: Utilization
-  #         averageUtilization: 80
-  # behavior:
-  #   scaleDown:
-  #     stabilizationWindowSeconds: 60 # Waits 60s before scaling down to prevent
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 60 # Waits 60s before scaling down to prevent
