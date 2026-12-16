@@ -57,8 +57,9 @@ spec:
             httpGet:
               path: /health
               port: liveness-port
-            failureThreshold: 30 #if it fails for 30 times,then app is not able to start
-            periodSeconds: 10
+            failureThreshold: 60 #if it fails for 30 times,then app is not able to start
+            periodSeconds: 5
+            timeoutSeconds: 2
             #if this for restarting if something wrong
           livenessProbe:
             httpGet:
@@ -67,15 +68,16 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 3
-            failureThreshold: 2
+            failureThreshold: 5
             # if the removes pod from service endpoint, if readness is failed
           readinessProbe:
             httpGet:
               path: /health
               port: liveness-port
             initialDelaySeconds: 5 # after startup ,it wants for 5 seconds
-            failureThreshold: 2
-            periodSeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 4
 
           envFrom:
             - configMapRef:
